@@ -82,6 +82,9 @@
     border-radius:999px;padding:6px 24px;font-weight:800;flex:none}
   .war-tag{font-size:.78rem;font-weight:800;border-radius:999px;padding:1px 10px;
     background:var(--accent);color:var(--accent-ink)}
+  .yemen-tag{font-size:.78rem;font-weight:800;border-radius:999px;padding:0 10px;
+    background:var(--chip);color:var(--accent);border:1px solid var(--accent)}
+  #war-subs{margin-top:14px}
 
   /* ---------- news cards ---------- */
   .grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
@@ -174,7 +177,7 @@
       <div>
         <div class="war-banner-label">بخش ویژه</div>
         <strong>جنگ ایران، آمریکا و اسرائیل</strong>
-        <span class="muted"> — <span id="war-banner-count"></span> خبر امشب درباره رویارویی نظامی، تنگه هرمز، تهدیدها و مسیر مذاکره در یک بخش جدا جمع شده است؛ روایت هر طرف جدا و با نام منبع خودش.</span>
+        <span class="muted"> — <span id="war-banner-count"></span> خبر امشب درباره رویارویی نظامی، تنگه هرمز، تهدیدها و مسیر مذاکره در یک بخش جدا جمع شده است؛ جنگ یمن هم زیرمجموعه همین بخش پوشش داده می‌شود و روایت هر طرف جدا و با نام منبع خودش می‌آید.</span>
       </div>
       <button type="button" data-goto="war">دیدن بخش</button>
     </div>
@@ -194,7 +197,13 @@
   <section class="page" id="page-war">
     <h2>جنگ ایران، آمریکا و اسرائیل</h2>
     <p>خبرهای رویارویی نظامی ایران، آمریکا و اسرائیل در یک بخش: حمله‌ها و تهدیدها، تنگه هرمز و تشدید منطقه‌ای، ادعاهای تلفات و خسارت، مواضع رسمی و مسیر آتش‌بس و مذاکره.
+      جنگ یمن هم زیرمجموعه همین بخش پوشش داده می‌شود؛ خبرهای آن با برچسب «جنگ یمن» مشخص‌اند و با فیلتر زیر جدا دیده می‌شوند.
       ادعای هیچ طرفی بدون تأیید مستقل «تأییدشده» نوشته نمی‌شود و روایت‌های متفاوت جدا از هم، با نام منبع و ساعت انتشار می‌آیند.</p>
+    <div class="cats" id="war-subs" role="group" aria-label="زیرمجموعه‌های بخش جنگ">
+      <button type="button" data-war-sub="all" aria-pressed="true">همه خبرهای جنگ</button>
+      <button type="button" data-war-sub="main" aria-pressed="false">ایران، آمریکا و اسرائیل</button>
+      <button type="button" data-war-sub="yemen" aria-pressed="false">جنگ یمن (زیرمجموعه)</button>
+    </div>
     <p class="count" id="war-count"></p>
     <div class="grid" id="war-grid"></div>
   </section>
@@ -282,6 +291,7 @@
       <li>عدد کشته، خسارت، قیمت و آمار فقط با منبع و زمان می‌آید؛ اگر عددها بین منابع فرق دارد، همان اختلاف نوشته می‌شود.</li>
       <li>کانال تلگرامی، از جمله کانال‌های نظامی، فقط سرنخ بررسی است. خبر مهمی که فقط در کانال آمده یا منتشر نمی‌شود یا با برچسب «ادعای تأییدنشده» می‌آید.</li>
       <li>تبلیغ داخل کانال‌ها و هشتگ‌های هیجانی حذف می‌شوند.</li>
+      <li>خبرهای جنگ ایران، آمریکا و اسرائیل در بخش ویژه خودشان جمع می‌شوند و جنگ یمن زیرمجموعه همان بخش پوشش داده می‌شود، نه در بخشی جدا.</li>
       <li>به‌روزرسانی معمول با درخواست صاحب سایت یا در نسخه شبانه ساعت ۲۲:۰۰ انجام می‌شود؛ خبر فوری و مهم فقط پس از راستی‌آزمایی، جدا از نسخه شبانه اضافه می‌شود.</li>
     </ol>
 
@@ -310,6 +320,8 @@
    داده نسخه شبانه — برای انتشار نسخه تازه فقط همین بخش عوض می‌شود.
    هر خبر: دسته، برچسب وضعیت، تیتر خنثی، خلاصه، روایت‌های متفاوت
    (اختیاری) و منابع با نام، ساعت انتشار به وقت تهران و لینک اصل خبر.
+   خبر جنگ ایران، آمریکا و اسرائیل: war:true — جنگ یمن زیرمجموعه همین
+   بخش است و خبرش علاوه بر war:true، پرچم yemen:true هم می‌گیرد.
    ============================================================ */
 var EDITION = {
   dateFa: "دوشنبه ۲۳ آذر ۱۴۰۵",
@@ -396,7 +408,7 @@ var EDITION = {
     },
     {
       cat: "منطقه", status: "diff", statusFa: "روایت‌ها متفاوت است",
-      war: true,
+      war: true, yemen: true,
       headline: "هشدار انصارالله درباره بندر جده و گزارش حمله‌های ائتلاف در تعز یمن",
       summary: "سخنگوی نیروهای مسلح یمن (انصارالله) از کارکنان و افراد حاضر در بندر جده عربستان خواست فوراً این بندر را تخلیه کنند و از حمله‌ای قریب‌الوقوع خبر داد. هم‌زمان الجزیره گزارش داد ائتلاف به رهبری عربستان ده‌ها حمله به مواضع حوثی‌ها در جبهه تعز انجام داده و درگیری‌ها پیرامون این شهر محاصره‌شده شدید است.",
       accounts: [
@@ -458,7 +470,7 @@ var EDITION = {
     },
     {
       cat: "اقتصاد", status: "official", statusFa: "گزارش رسمی",
-      war: true,
+      war: true, yemen: true,
       headline: "دبیرکل اوپک: سازمان از پس بی‌ثباتی ناشی از درگیری ایران و یمن برمی‌آید",
       summary: "هیثم الغیص، دبیرکل اوپک، به الجزیره گفت این سازمان می‌تواند بی‌ثباتی ناشی از درگیری در ایران و یمن را مدیریت کند. او همچنین پیش‌بینی کاهش تقاضای نفت در سال ۲۰۲۷ را رد کرد.",
       sources: [
@@ -518,7 +530,8 @@ function cardHtml(item) {
   return '<article class="card' + (item.lead ? " lead-story" : "") + '">' +
     '<div class="card-top"><span class="cat">' + esc(item.cat) + '</span>' +
     '<span class="status ' + esc(item.status) + '">' + esc(item.statusFa) + "</span>" +
-    (item.war ? '<span class="war-tag">' + WAR_CAT + "</span>" : "") + "</div>" +
+    (item.war ? '<span class="war-tag">' + WAR_CAT + "</span>" : "") +
+    (item.yemen ? '<span class="yemen-tag">جنگ یمن · زیرمجموعه</span>' : "") + "</div>" +
     "<h2>" + esc(item.headline) + "</h2>" +
     '<p class="summary">' + esc(item.summary) + "</p>" + accounts +
     '<div class="sources"><span>منبع:</span>' + sources + "</div></article>";
@@ -531,7 +544,8 @@ function render() {
     else if (state.cat !== "همه" && item.cat !== state.cat) return false;
     if (!q) return true;
     var hay = item.headline + " " + item.summary + " " + item.cat + " " +
-      item.sources.map(function (s) { return s.name; }).join(" ") + " " + (item.war ? WAR_CAT : "");
+      item.sources.map(function (s) { return s.name; }).join(" ") + " " + (item.war ? WAR_CAT : "") +
+      " " + (item.yemen ? "جنگ یمن" : "");
     return hay.indexOf(q) !== -1;
   });
   document.getElementById("grid").innerHTML = items.map(cardHtml).join("");
@@ -560,11 +574,33 @@ document.getElementById("q").addEventListener("input", function (e) {
 document.getElementById("item-count").textContent = faNum(EDITION.items.length);
 render();
 
-/* ---------- بخش جنگ ---------- */
+/* ---------- بخش جنگ (جنگ یمن زیرمجموعه همین بخش است) ---------- */
 var warItems = EDITION.items.filter(function (item) { return item.war; });
-document.getElementById("war-grid").innerHTML = warItems.map(cardHtml).join("");
-document.getElementById("war-count").textContent =
-  faNum(warItems.length) + " خبر از نسخه " + EDITION.dateFa + " در این بخش است.";
+var warSub = "all";
+function renderWar() {
+  var items = warItems.filter(function (item) {
+    if (warSub === "yemen") return item.yemen;
+    if (warSub === "main") return !item.yemen;
+    return true;
+  });
+  document.getElementById("war-grid").innerHTML = items.map(cardHtml).join("");
+  var label = warSub === "yemen" ? " خبر جنگ یمن (زیرمجموعه این بخش)"
+    : warSub === "main" ? " خبر جنگ ایران، آمریکا و اسرائیل"
+    : " خبر جنگ، با احتساب زیرمجموعه جنگ یمن،";
+  document.getElementById("war-count").textContent =
+    faNum(items.length) + label + " از نسخه " + EDITION.dateFa + " در این بخش است.";
+}
+var warSubsEl = document.getElementById("war-subs");
+warSubsEl.addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-war-sub]");
+  if (!btn) return;
+  warSub = btn.getAttribute("data-war-sub");
+  warSubsEl.querySelectorAll("button").forEach(function (b) {
+    b.setAttribute("aria-pressed", String(b.getAttribute("data-war-sub") === warSub));
+  });
+  renderWar();
+});
+renderWar();
 if (warItems.length) {
   document.getElementById("war-banner-count").textContent = faNum(warItems.length);
 } else {
