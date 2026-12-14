@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>سایت خبر — خلاصه شبانه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f5f7; --surface:#ffffff; --ink:#12161f; --muted:#5b6472;
+    --line:#e2e5ea; --accent:#c8102e; --accent-ink:#ffffff;
+    --teal:#0b6e63; --amber:#9a6200; --blue:#1d4ed8; --violet:#6d28d9;
+    --chip:#eef0f3; --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px -18px rgba(16,24,40,.35);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1017; --surface:#161b26; --ink:#eef1f6; --muted:#9aa4b5;
+      --line:#262e3f; --accent:#e0344c; --teal:#2fbfa9; --amber:#e0a83e;
+      --blue:#7aa5ff; --violet:#b79aff; --chip:#1e2534;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -18px rgba(0,0,0,.7);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Vazirmatn",Tahoma,system-ui,sans-serif;
+    font-size:16px;line-height:1.85;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  a{color:inherit}
+  button,input{font:inherit;color:inherit}
+  button{min-height:40px;cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px 64px}
+
+  /* ---------- masthead ---------- */
+  .masthead{border-bottom:3px solid var(--ink);padding:22px 0 14px}
+  .masthead .row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 20px;justify-content:space-between}
+  .edition-label{font-size:.82rem;font-weight:700;color:var(--accent);letter-spacing:.02em}
+  h1{margin:2px 0 0;font-size:clamp(1.7rem,5vw,2.6rem);font-weight:900;line-height:1.25}
+  .mast-meta{color:var(--muted);font-size:.92rem;text-align:left}
+  .mast-meta strong{color:var(--ink)}
+  .lead{margin:12px 0 0;color:var(--muted);max-width:72ch}
+  .lead strong{color:var(--ink)}
+
+  /* ---------- nav ---------- */
+  nav.tabs{
+    position:sticky;top:0;z-index:20;background:var(--bg);
+    display:flex;gap:6px;flex-wrap:wrap;padding:12px 0 10px;
+    border-bottom:1px solid var(--line);
+  }
+  nav.tabs button{
+    border:1px solid var(--line);background:var(--surface);border-radius:999px;
+    padding:6px 18px;font-weight:700;font-size:.95rem;
+  }
+  nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+  /* ---------- controls ---------- */
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 6px}
+  .search{flex:1 1 240px;display:flex;align-items:center;gap:8px;background:var(--surface);
+    border:1px solid var(--line);border-radius:12px;padding:0 14px;min-height:44px}
+  .search svg{flex:none;color:var(--muted)}
+  .search input{border:0;background:none;outline:none;width:100%;min-height:42px;font-size:1rem}
+  .search input::placeholder{color:var(--muted)}
+  .cats{display:flex;flex-wrap:wrap;gap:6px}
+  .cats button{border:1px solid var(--line);background:var(--surface);border-radius:999px;
+    padding:4px 16px;font-weight:500;font-size:.92rem}
+  .cats button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+  .count{color:var(--muted);font-size:.9rem;margin:8px 2px 0}
+
+  /* ---------- news cards ---------- */
+  .grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+  @media (min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+  article.card{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:18px 18px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;
+  }
+  article.card.lead-story{border-top:4px solid var(--accent)}
+  @media (min-width:760px){article.card.lead-story{grid-column:1/-1}}
+  .card-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .cat{font-weight:800;font-size:.82rem;color:var(--accent)}
+  .status{font-size:.78rem;font-weight:700;border-radius:999px;padding:1px 10px;background:var(--chip)}
+  .status.ok{color:var(--teal)} .status.diff{color:var(--amber)}
+  .status.claim{color:var(--violet)} .status.official{color:var(--blue)}
+  .status.forecast{color:var(--teal)}
+  article.card h2{margin:0;font-size:1.18rem;font-weight:800;line-height:1.6}
+  article.card.lead-story h2{font-size:clamp(1.3rem,3.4vw,1.7rem)}
+  .summary{margin:0;color:var(--ink)}
+  .accounts{margin:2px 0 0;padding:10px 14px;background:var(--chip);border-radius:12px;font-size:.94rem}
+  .accounts p{margin:0 0 6px}
+  .accounts p:last-child{margin-bottom:0}
+  .accounts b{font-weight:800}
+  .sources{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);
+    display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem;color:var(--muted)}
+  .sources a{color:var(--blue);text-decoration:none;font-weight:700;padding:4px 0;display:inline-block}
+  .sources a:hover{text-decoration:underline}
+  .empty{background:var(--surface);border:1px dashed var(--line);border-radius:16px;
+    padding:28px 20px;text-align:center;color:var(--muted);margin-top:14px}
+
+  /* ---------- pages ---------- */
+  section.page{display:none;padding-top:22px}
+  section.page.active{display:block}
+  section.page h2{font-size:1.45rem;font-weight:900;margin:0 0 6px}
+  section.page h3{font-size:1.08rem;font-weight:800;margin:26px 0 8px}
+  section.page p{margin:0 0 10px;max-width:78ch}
+  .muted{color:var(--muted)}
+  .src-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:10px}
+  @media (min-width:760px){.src-grid{grid-template-columns:1fr 1fr}}
+  .src{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+  .src h4{margin:0 0 2px;font-size:1rem;font-weight:800}
+  .src p{margin:0;font-size:.92rem;color:var(--muted)}
+  .src .tonight{margin-top:8px;font-size:.85rem;font-weight:700}
+  .src .tonight.ok{color:var(--teal)} .src .tonight.down{color:var(--amber)}
+  .src a{color:var(--blue);text-decoration:none;font-weight:700}
+  .src a:hover{text-decoration:underline}
+  ol.rules,ul.rules{margin:0;padding-inline-start:22px;max-width:78ch}
+  ol.rules li,ul.rules li{margin-bottom:8px}
+  .legend{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+  @media (min-width:760px){.legend{grid-template-columns:1fr 1fr}}
+  .legend .src p{color:var(--ink);font-size:.94rem}
+  .archive-item{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px;box-shadow:var(--shadow);margin-top:12px;
+    display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between}
+  .archive-item h3{margin:0}
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="row">
+      <div>
+        <div class="edition-label">نسخه شبانه · انتشار هر شب ساعت ۲۲:۰۰ به وقت تهران</div>
+        <h1>خلاصه خبرهای دوشنبه ۲۳ آذر ۱۴۰۵</h1>
+      </div>
+      <div class="mast-meta">
+        گردآوری از ساعت <strong>۲۱:۳۰</strong><br>
+        نسخه اول · <strong id="item-count"></strong> خبر از منابع ایران و جهان
+      </div>
+    </div>
+    <p class="lead">هر خبر با تیتر خنثی و خلاصه‌ای کوتاه آمده و نام منبع، لینک خبر اصلی و ساعت انتشارش کنارش است.
+      جایی که روایت منابع با هم فرق دارد، هر روایت جدا و با نام منبع خودش نوشته شده؛ نظر و تحلیل وارد متن خبر نمی‌شود.
+      نسخه اول امشب دیرتر از ساعت معمول گردآوری شد؛ از فردا انتشار ساعت ۲۲:۰۰ است.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="بخش‌های سایت">
+    <button role="tab" aria-selected="true" data-page="tonight">نسخه امشب</button>
+    <button role="tab" aria-selected="false" data-page="archive">آرشیو و جست‌وجو</button>
+    <button role="tab" aria-selected="false" data-page="sources">منابع</button>
+    <button role="tab" aria-selected="false" data-page="method">روش بی‌طرفی</button>
+  </nav>
+
+  <!-- ===== tonight ===== -->
+  <section class="page active" id="page-tonight">
+    <div class="controls">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="q" type="search" placeholder="جست‌وجو در خبرهای امشب…" aria-label="جست‌وجو در خبرهای امشب">
+      </label>
+      <div class="cats" id="cats" role="group" aria-label="دسته‌بندی خبرها"></div>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>خبری با این جست‌وجو یا دسته پیدا نشد.</div>
+  </section>
+
+  <!-- ===== archive ===== -->
+  <section class="page" id="page-archive">
+    <h2>آرشیو نسخه‌ها</h2>
+    <p class="muted">هر شب یک نسخه منتشر می‌شود و نسخه‌های قبلی همین‌جا می‌مانند. برای پیدا کردن یک خبر در نسخه امشب، از جست‌وجوی بالای صفحه «نسخه امشب» استفاده کنید.</p>
+    <div class="archive-item">
+      <div>
+        <h3>دوشنبه ۲۳ آذر ۱۴۰۵ — نسخه اول</h3>
+        <p class="muted" style="margin:0">انتشار شبانه ساعت ۲۲:۰۰ به وقت تهران؛ نسخه اول با تأخیر گردآوری شد.</p>
+      </div>
+      <button type="button" data-goto="tonight" style="border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:6px 20px;font-weight:700">خواندن نسخه</button>
+    </div>
+    <div class="archive-item">
+      <div>
+        <h3>نسخه بعدی: سه‌شنبه ۲۴ آذر ۱۴۰۵</h3>
+        <p class="muted" style="margin:0">گردآوری از ۲۱:۳۰ و انتشار ساعت ۲۲:۰۰ به وقت تهران. خبر فوری و مهم، پس از راستی‌آزمایی، جدا از نسخه شبانه اضافه می‌شود.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== sources ===== -->
+  <section class="page" id="page-sources">
+    <h2>منابع</h2>
+    <p>منبع‌ها طوری چیده شده‌اند که روایت‌های متفاوت کنار هم دیده شوند: از ایران، رسانه‌هایی با گرایش‌های مختلف؛ از خارج، خبرگزاری‌های مرجع و رسانه‌هایی از چپ و راست.
+      کانال‌های تلگرامی فقط سرنخ بررسی‌اند و به‌تنهایی سند خبر مهم نیستند؛ ادعای حساس نظامی هم بدون رسانه یا منبع اصلی، «تأییدشده» نوشته نمی‌شود.</p>
+
+    <h3>ایران</h3>
+    <div class="src-grid">
+      <div class="src"><h4>خبرگزاری فارس</h4><p>خبرهای ایران، سیاست و اقتصاد. نزدیک به جریان اصولگرا/حاکمیتی؛ ادعاها با نسبت منبع نوشته می‌شوند.</p><p class="tonight ok">امشب: خوانده شد</p></div>
+      <div class="src"><h4>خبرگزاری تسنیم</h4><p>خبرهای ایران و بین‌الملل. نزدیک به جریان اصولگرا/حاکمیتی؛ خبر حساس با منبع دیگر مقایسه می‌شود.</p><p class="tonight down">امشب: در دسترس نبود، خبری از آن نیامد</p></div>
+      <div class="src"><h4>انتخاب</h4><p>خبرهای ایران، سیاست و اقتصاد. گرایش اصلاح‌طلبانه/منتقد؛ ادعاها با نسبت منبع نوشته می‌شوند.</p><p class="tonight ok">امشب: خوانده شد</p></div>
+      <div class="src"><h4>جماران</h4><p>خبرهای ایران، سیاست و فرهنگ. نزدیک به جریان اصلاح‌طلب و بیت امام؛ خبر حساس با منبع دیگر مقایسه می‌شود.</p><p class="tonight down">امشب: در دسترس نبود، خبری از آن نیامد</p></div>
+      <div class="src"><h4>تابناک</h4><p>خبرهای ایران، اقتصاد و بین‌الملل با گرایش محافظه‌کارانه در بسیاری از موضوعات؛ تیتر تحلیلی از خبر جدا می‌شود.</p><p class="tonight ok">امشب: خوانده شد</p></div>
+    </div>
+
+    <h3>کانال‌های تلگرامی ایران — فقط سرنخ بررسی</h3>
+    <div class="src-grid">
+      <div class="src"><h4><a href="https://t.me/Squad_iran" target="_blank" rel="noopener">اسکواد ایران</a></h4><p>رصد سریع خبر و نقل‌قول‌های سیاسی؛ تجمیع‌کننده است و خبر مهم بدون منبع اصلی منتشر نمی‌شود.</p></div>
+      <div class="src"><h4><a href="https://t.me/Pejvacroom" target="_blank" rel="noopener">اتاق پژواک</a></h4><p>رصد موضوعات منطقه و روایت‌های خاص؛ تحلیلی و گزینشی است و فقط سرنخ بررسی است.</p></div>
+      <div class="src"><h4><a href="https://t.me/alonews" target="_blank" rel="noopener">الونیوز</a></h4><p>رصد خبرهای جنگ و سیاست خارجی؛ لحن و گزینش آن خنثی نیست و ادعاها با منبع اصلی سنجیده می‌شوند.</p></div>
+      <div class="src"><h4><a href="https://t.me/TehranWeather" target="_blank" rel="noopener">هواشناسی تهران و البرز</a></h4><p>فقط بخش آب‌وهوا و هشدارهای تهران و البرز؛ تبلیغ کانال حذف و پیش‌بینی با برچسب «پیش‌بینی» می‌آید.</p><p class="tonight ok">امشب: پیش‌بینی پنجشنبه از این کانال آمد</p></div>
+    </div>
+
+    <h3>رصد نظامی و منطقه‌ای تلگرام — فقط سرنخ بررسی</h3>
+    <p class="muted">این چهار کانال برای دیدن زودهنگام ادعاهای نظامی و منطقه‌ای رصد می‌شوند. هیچ‌کدام به‌تنهایی سند نیستند؛ ادعای حساس نظامی فقط وقتی «تأییدشده» می‌شود که رسانه یا منبع اصلی هم آن را گزارش کرده باشد.</p>
+    <div class="src-grid">
+      <div class="src"><h4><a href="https://t.me/alpha_sierra_military" target="_blank" rel="noopener">Alpha Sierra | تحلیل جنگ</a></h4><p>تحلیل و رصد نظامی؛ سرنخ بررسی است، نه منبع قطعی.</p></div>
+      <div class="src"><h4><a href="https://t.me/cataphract1" target="_blank" rel="noopener">کاتافراکت</a></h4><p>رصد نظامی و منطقه‌ای؛ ادعاها پیش از انتشار با رسانه یا منبع اصلی سنجیده می‌شوند.</p></div>
+      <div class="src"><h4><a href="https://t.me/Iranian_Militarism" target="_blank" rel="noopener">Iranian Militarism</a></h4><p>رصد نظامی؛ سرنخ بررسی است و به‌تنهایی مبنای خبر تأییدشده نیست.</p></div>
+      <div class="src"><h4><a href="https://t.me/naya_foriraq" target="_blank" rel="noopener">نایا - NAYA</a></h4><p>رصد عراق و منطقه به زبان عربی؛ سرنخ بررسی است، نه سند مستقل.</p></div>
+    </div>
+
+    <h3>خارج</h3>
+    <div class="src-grid">
+      <div class="src"><h4>الجزیره انگلیسی</h4><p>منطقه، جهان و خاورمیانه با پوشش منطقه‌ای قوی؛ انتخاب ثابت این سایت.</p><p class="tonight ok">امشب: خوانده شد</p></div>
+      <div class="src"><h4>رویترز</h4><p>خبرگزاری مرجع برای خبرهای جهانی و اقتصادی و راستی‌آزمایی.</p><p class="tonight ok">امشب: خوانده شد</p></div>
+      <div class="src"><h4>آسوشیتدپرس</h4><p>خبرگزاری مرجع و کم‌حاشیه برای خبرهای جهانی و آمریکا.</p><p class="tonight ok">امشب: خوانده شد</p></div>
+      <div class="src"><h4>BBC News</h4><p>رسانه عمومی بریتانیا با پوشش جهانی منظم.</p><p class="tonight ok">امشب: خوانده شد</p></div>
+      <div class="src"><h4>The Guardian</h4><p>جهان، سیاست و محیط زیست با نگاه چپ/لیبرال روشن؛ برای توازن روایت‌ها.</p><p class="tonight ok">امشب: خوانده شد</p></div>
+      <div class="src"><h4>DW English</h4><p>رسانه بین‌المللی آلمان با نگاه اروپایی.</p><p class="tonight ok">امشب: خوانده شد</p></div>
+      <div class="src"><h4>France 24 English</h4><p>رسانه بین‌المللی فرانسه با پوشش جهانی و تصویری.</p><p class="tonight ok">امشب: خوانده شد</p></div>
+      <div class="src"><h4>Wall Street Journal</h4><p>اقتصاد و سیاست آمریکا و جهان با نگاه راست اقتصادی و بازار.</p><p class="tonight ok">امشب: خوانده شد</p></div>
+      <div class="src"><h4>Fox News</h4><p>سیاست آمریکا و جهان با نگاه راست آمریکا؛ برای توازن روایت‌ها.</p><p class="tonight ok">امشب: خوانده شد</p></div>
+    </div>
+  </section>
+
+  <!-- ===== method ===== -->
+  <section class="page" id="page-method">
+    <h2>روش بی‌طرفی</h2>
+    <p>این سایت خبر تولید نمی‌کند؛ خبر منابع را می‌خواند، خلاصه می‌کند و با نام منبع و لینک اصل خبر منتشر می‌کند. قانون‌های انتشار این‌هاست:</p>
+    <ol class="rules">
+      <li>ساعت ۲۱:۳۰ به وقت تهران منابع بررسی می‌شوند و نسخه شبانه ساعت ۲۲:۰۰ منتشر می‌شود؛ خبر تکراری بر اساس تیتر، لینک و موضوع حذف می‌شود.</li>
+      <li>برای هر خبر، تیتر خنثی و خلاصه‌ای دو تا چهار جمله‌ای نوشته می‌شود؛ نظر، تحلیل و تیتر هیجانی منبع وارد متن نمی‌شود.</li>
+      <li>ادعا همیشه به گوینده‌اش نسبت داده می‌شود: «سپاه اعلام کرد»، «سنتکام تکذیب کرد»، «به گفته سخنگوی دولت».</li>
+      <li>اگر روایت منابع با هم فرق دارد، هر روایت کوتاه و جدا با نام منبع خودش می‌آید و اختلاف پنهان نمی‌شود.</li>
+      <li>عدد کشته، خسارت، قیمت و آمار فقط با منبع و زمان می‌آید؛ اگر عددها بین منابع فرق دارد، همان اختلاف نوشته می‌شود.</li>
+      <li>کانال تلگرامی، از جمله کانال‌های نظامی، فقط سرنخ بررسی است. خبر مهمی که فقط در کانال آمده یا منتشر نمی‌شود یا با برچسب «ادعای تأییدنشده» می‌آید.</li>
+      <li>تبلیغ داخل کانال‌ها و هشتگ‌های هیجانی حذف می‌شوند.</li>
+      <li>به‌روزرسانی معمول با درخواست صاحب سایت یا در نسخه شبانه ساعت ۲۲:۰۰ انجام می‌شود؛ خبر فوری و مهم فقط پس از راستی‌آزمایی، جدا از نسخه شبانه اضافه می‌شود.</li>
+    </ol>
+
+    <h3>برچسب‌های وضعیت</h3>
+    <div class="legend">
+      <div class="src"><p><span class="status ok">تأییدشده با چند منبع</span></p><p>دست‌کم دو منبع مستقل، اصل خبر را گزارش کرده‌اند.</p></div>
+      <div class="src"><p><span class="status diff">روایت‌ها متفاوت است</span></p><p>منابع درباره اصل رویداد یا عددهای آن اختلاف دارند؛ هر روایت جدا آمده است.</p></div>
+      <div class="src"><p><span class="status official">گزارش رسمی</span></p><p>خبر از اعلام یک نهاد یا مقام رسمی آمده و به همان نهاد نسبت داده شده است.</p></div>
+      <div class="src"><p><span class="status claim">ادعای یک طرف</span></p><p>تا زمان انتشار نسخه، تأیید مستقلی برای این ادعا در منابع بررسی‌شده دیده نشده است.</p></div>
+      <div class="src"><p><span class="status forecast">پیش‌بینی</span></p><p>مربوط به آینده است، مثل پیش‌بینی آب‌وهوا، و قطعی نیست.</p></div>
+    </div>
+
+    <h3>ساختار سایت</h3>
+    <p>نسخه اول سایت استاتیک و آماده انتشار روی GitHub Pages است؛ محتوای هر شب یک فایل داده جداست و با جایگزین کردن همان فایل، نسخه تازه منتشر می‌شود و تاریخچه نسخه‌ها در گیت‌هاب می‌ماند.
+      کلودفلر برای بعد نگه داشته شده است: اگر دامنه اختصاصی، CDN یا API لازم شد، سایت بدون تغییر محتوا به آن منتقل می‌شود.</p>
+  </section>
+
+  <footer>
+    <span>خلاصه شبانه · انتشار هر شب ساعت ۲۲:۰۰ به وقت تهران</span>
+    <span>هر خبر با نام منبع و لینک اصل خبر منتشر می‌شود.</span>
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+   داده نسخه شبانه — برای انتشار نسخه تازه فقط همین بخش عوض می‌شود.
+   هر خبر: دسته، برچسب وضعیت، تیتر خنثی، خلاصه، روایت‌های متفاوت
+   (اختیاری) و منابع با نام، ساعت انتشار به وقت تهران و لینک اصل خبر.
+   ============================================================ */
+var EDITION = {
+  dateFa: "دوشنبه ۲۳ آذر ۱۴۰۵",
+  items: [
+    {
+      cat: "ایران", status: "diff", statusFa: "روایت‌ها متفاوت است", lead: true,
+      headline: "انفجار دو نفتکش در شرق تنگه هرمز؛ سپاه خبر داد، سنتکام تکذیب کرد",
+      summary: "نیروی دریایی سپاه اعلام کرد عصر دوشنبه دو نفتکش در شمال جزیره غنم و شرق تنگه هرمز، هنگام تلاش برای خروج از تنگه، بر اثر برخورد با مین دریایی دچار انفجار و متوقف شدند. فارس گزارش داد فرماندهی مرکزی آمریکا (سنتکام) برخورد نفتکش‌ها با مین را تکذیب کرده است. تا زمان انتشار این نسخه، تأیید مستقلی از این رویداد در منابع خارجی بررسی‌شده دیده نشد.",
+      accounts: [
+        {who: "روایت سپاه (انتخاب و تابناک):", text: "دو نفتکش تحت اسکورت هوایی آمریکا بوده‌اند و با مین‌های دریایی برخورد کرده‌اند."},
+        {who: "روایت سنتکام (به گزارش فارس):", text: "برخورد نفتکش‌ها با مین در تنگه هرمز تکذیب شده است."}
+      ],
+      sources: [
+        {name: "انتخاب", time: "۲۲:۳۸", url: "https://www.entekhab.ir/fa/news/952585/سپاه-در-شمال-جزیره-غنم-و-شرق-تنگه-هرمز-دو-نفتکش-که-تحت-اسکورت-سنگین-ناوگان-هوایی-ایالات-متحده-بودند-دچار-انفجار-شده-و-متوقف-شدند"},
+        {name: "فارس", time: "۲۰:۱۴", url: "https://news.google.com/rss/articles/CBMixAFBVV95cUxOaUpZdXFSMlM5OTAtamlzelNtdUlPMHBjaTJqTTU5RlhyYkxjNWJfcVRNWGc0VTdNRXBsTVl2bnN5MkxQS3BYc1lpSTRoZDZvTnhYT2Z3SXR2SFBzaUd3V0JqclNXdFRGSF85XzBocVFLb3lTV08xUkdrNzdtSmJ5ZVUtMmhSV2liWFhnYWUtaFBITVVoTXFNb0JCMmFDYXc1UXRRdXVBTUhOYzBac0tSRkQ5ZmVwWFpPVUNvek9VRWtCUm9F?oc=5"},
+        {name: "تابناک", time: "۲۳:۰۰", url: "https://tabnak.ir/fa/news/4208351/%D8%AF%D9%88-%D8%A7%D9%86%D9%81%D8%AC%D8%A7%D8%B1-%D9%BE%DB%8C%D8%A7%D9%BE%DB%8C-%D8%AF%D8%B1-%D8%AA%D9%86%DA%AF%D9%87-%D9%87%D8%B1%D9%85%D8%B2-%D8%A7%D9%85%D8%AA%D8%AF%D8%A7%D8%AF-%D9%86%D8%A7%DA%A9%D8%A7%D9%85%DB%8C%D9%87%D8%A7%DB%8C-%D8%B3%D9%86%D8%AA%DA%A9%D8%A7%D9%85"}
+      ]
+    },
+    {
+      cat: "ایران", status: "claim", statusFa: "ادعای یک طرف",
+      headline: "فارس: ارتش ایران پهپاد MQ-9 آمریکا را در شرق تنگه هرمز سرنگون کرد",
+      summary: "خبرگزاری فارس گزارش داد ارتش ایران یک فروند پهپاد MQ-9 آمریکا را بر فراز شرق تنگه هرمز سرنگون کرده است. تا زمان انتشار این نسخه، تأیید مستقلی از این ادعا در منابع خارجی بررسی‌شده دیده نشد.",
+      sources: [
+        {name: "فارس", time: "۱۹:۴۴", url: "https://news.google.com/rss/articles/CBMipwFBVV95cUxQZENtTWNvb2pHUFlhSkJWc1NJQTE1WXR2THMwSnp4aEwxcm1WS0J4cDlZeG1ueU1ISEplalhmVTBmU3BMWEF0azZ1c1Z2cEl0ZTF0Ti1ycDQtenFsUkpHOXJtOTVINnVCWlN5RVY3MEUxUFZTRUd6SDFhS3FYeW45T1BWbGp1MXExSWY1MXNiZjBBbjRDRHZuLUROZW5BQzZOMHpWVEFocw?oc=5"}
+      ]
+    },
+    {
+      cat: "منطقه", status: "ok", statusFa: "تأییدشده با چند منبع",
+      headline: "اتحادیه اروپا یک واحد سایبری ایران را به دلیل حمله به فروشگاه‌های فرانسه تحریم کرد",
+      summary: "اتحادیه اروپا واحد «شهید کاوه» سپاه و سه مقام ایرانی را تحریم کرد؛ بروکسل این واحد را مسئول حمله‌های سایبری به فروشگاه‌های زنجیره‌ای فرانسه می‌داند. به گزارش الجزیره و دویچه‌وله، این حمله‌ها دمای یخچال و فریزر فروشگاه‌ها را بالا برده، باعث آتش‌سوزی و دور ریختن مواد غذایی فاسدشدنی شده است.",
+      sources: [
+        {name: "الجزیره", time: "۲۲:۱۴", url: "https://www.aljazeera.com/news/2026/12/14/eu-imposes-new-sanctions-on-iran-citing-supermarket-hacks?traffic_source=rss"},
+        {name: "دویچه‌وله", time: "۱۷:۵۴", url: "https://www.dw.com/en/eu-targets-iranian-unit-over-french-supermarket-hacks/a-80220810?maca=en-rss-en-all-1573-rdf"}
+      ]
+    },
+    {
+      cat: "جهان", status: "ok", statusFa: "تأییدشده با چند منبع",
+      headline: "نشست گروه ۲۰ در میامی آغاز شد؛ ترامپ از توافق ایران و اوکراین گفت، پوتین مجازی شرکت کرد",
+      summary: "نشست سران گروه ۲۰ در میامی آمریکا آغاز شد و دونالد ترامپ گفت می‌خواهد توافق صلح برای ایران و اوکراین «تمام شود». ولادیمیر پوتین با ویدیو در نشست شرکت کرد، جنگ اوکراین را «تهاجم» ندانست و از تحریم‌های غرب انتقاد کرد؛ نخست‌وزیر بریتانیا از او خواست «کشتار را همین حالا متوقف کند». شی جین‌پینگ، رئیس‌جمهور چین، هم خواستار «تجارت بدون مانع» شد.",
+      sources: [
+        {name: "دویچه‌وله", time: "۲۰:۲۱", url: "https://www.dw.com/en/trump-opens-g20-summit-urges-peace-deals-in-iran-ukraine/live-80214236?maca=en-rss-en-all-1573-rdf"},
+        {name: "BBC", time: "۲۳:۰۵", url: "https://www.bbc.co.uk/news/articles/cwe9kepe14mdo?at_medium=RSS&at_campaign=rss"},
+        {name: "آسوشیتدپرس", time: "۲۳:۰۰", url: "https://news.google.com/rss/articles/CBMiogFBVV95cUxQUkV6QVI0N1hVaVhGeGE3dlFtTjF1TVZUZjNobDNSWGsxVm5DeUNyWC0wMGJhOXhHZ3ZzcFI0TEZYTXVFY0k1QmFrYUoxWTd0dFRiczM1ekVjQld4eUFfNUs3YTZZUE5Db0pFUmdQRzh2SHBmMjdHZ2Vaa3FrSEg1S2paZExkbnBoR3FOZnBfbm1nMGFGbFBBbFNrQjdFNkw0bUE?oc=5"}
+      ]
+    },
+    {
+      cat: "ایران", status: "official", statusFa: "گزارش رسمی",
+      headline: "کلیات بودجه سال ۱۴۰۶ در هیئت دولت تصویب شد",
+      summary: "سخنگوی دولت اعلام کرد کلیات بودجه سال ۱۴۰۶ در جلسه فوق‌العاده روز دوشنبه هیئت دولت به تصویب اعضا رسید. جزئیات ارقام بودجه در این اعلام منتشر نشده است.",
+      sources: [
+        {name: "تابناک", time: "۲۲:۱۱", url: "https://tabnak.ir/fa/news/4208345/%D8%B3%D8%AE%D9%86%DA%AF%D9%88%DB%8C-%D8%AF%D9%88%D9%84%D8%AA-%D8%A9%D9%84%DB%8C%D8%A7%D8%AA-%D8%A8%D9%88%D8%AF%D8%AC%D9%87-%D8%B3%D8%A7%D9%84-%DB%B1%DB%B4%DB%B0%DB%B6-%D8%A8%D9%87-%D8%AA%D8%B5%D9%88%DB%8C%D8%A8-%D9%87%DB%8C%D8%A6%D8%AA-%D8%AF%D9%88%D9%84%D8%AA-%D8%B1%D8%B3%DB%8C%D8%AF"}
+      ]
+    },
+    {
+      cat: "ایران", status: "official", statusFa: "گزارش رسمی",
+      headline: "گفت‌وگوی تلفنی پزشکیان با نخست‌وزیر واتیکان درباره صلح و دیپلماسی",
+      summary: "مسعود پزشکیان در گفت‌وگو با کاردینال پیترو پارولین، نخست‌وزیر واتیکان، از مواضع ضدجنگ پاپ لئون چهاردهم قدردانی کرد و گفت ایران به دنبال جنگ نیست و راه دیپلماسی را ترک نمی‌کند. به گزارش انتخاب، پارولین نیز گفت برقراری صلح و آرامش در منطقه و جهان به نفع همه است.",
+      sources: [
+        {name: "انتخاب", time: "۲۳:۰۶", url: "https://www.entekhab.ir/fa/news/952587/پزشکیان-در-گفتگو-با-نخست-وزیر-واتیکان-برغم-جنایات-آمریکا-و-اقدامات-جنگ-افروزانه-ایران-به-دنبال-جنگ-نیست-توصیه-های-پاپ-برای-توقف-خشونت-ها-و-برقراری-صلح-از-مسیر-گفت-و-گو-و-مذاکره-احترام-قائل-هستیم-ما-راه-دیپلماسی-را-ترک-نمی-کنیم-کاردینال-پیترو-پارولین-برقراری-صلح-و-آرامش-در-منطقه-و-جهان-به-نفع-همه-است-و-اطمینان-داریم-که-ایران-کشور-صلح-طلبی-است-و-در-این-راه-تلاش-می-کند"},
+        {name: "تابناک", time: "۲۳:۲۰", url: "https://tabnak.ir/fa/news/4208356/%DA%AF%D9%81%D8%AA%D9%88%DA%AF%D9%88%DB%8C-%D8%AA%D9%84%D9%81%D9%86%DB%8C-%D9%86%D8%AE%D8%B3%D8%AA-%D9%88%D8%B2%DB%8C%D8%B1-%D9%88%D8%A7%D8%AA%DB%8C%DA%A9%D8%A7%D9%86-%D8%A8%D8%A7-%D9%BE%D8%B2%D8%B4%DA%A9%DB%8C%D8%A7%D9%86"}
+      ]
+    },
+    {
+      cat: "ایران", status: "official", statusFa: "گزارش رسمی",
+      headline: "دبیر شورای عالی امنیت ملی: طرح شورای امنیت اقتصادی در حال بررسی است",
+      summary: "دبیر شورای عالی امنیت ملی گفت طرح ایجاد یک شورای امنیت اقتصادی تصویب شده و در حال بررسی توسط رهبر انقلاب است. او همچنین گفت ستاد کل نیروهای مسلح اولین دستور «شکست محاصره» را صادر کرده و پنجره دیپلماسی همچنان باز است.",
+      sources: [
+        {name: "انتخاب", time: "۲۲:۱۱", url: "https://www.entekhab.ir/fa/news/952584/طرح-ایجاد-یک-شورای-امنیت-اقتصادی-را-تصویب-کرده-ایم-که-درحال-بررسی-توسط-رهبر-معظم-انقلاب-است-ستاد-کل-نیروهای-مسلح-اولین-دستور-شکست-محاصره-را-صادر-کرده-پنجره-دیپلماسی-همچنان-باز-است-خواستم-جواب-نامه-ونس-را-بدهم-دیدم-حرفشان-را-عوض-کردند-و-من-هنوز-هیچ-جوابی-به-آن-نداده-ام-آمریکایی-ها-هرچقدر-واسطه-فرستادند-که-از-7-شرط-مان-عقب-نشینی-کنیم-ما-کوتاه-نیامدیم-پاسخ-ما-به-تمام-واسطه-ها-یکی-بود"}
+      ]
+    },
+    {
+      cat: "ایران", status: "official", statusFa: "گزارش رسمی",
+      headline: "استاندار تهران: ساختمان مدارس در دوره آموزش غیرحضوری باید بسته باشد",
+      summary: "استاندار تهران با تأکید بر مدیریت مصرف انرژی در مراکز آموزشی گفت در دوره غیرحضوری شدن آموزش، ساختمان مدارس باید بسته باشد. به گفته او، موتورخانه‌ها و تجهیزات گرمایشی و روشنایی مدارس نیز باید خاموش شوند.",
+      sources: [
+        {name: "انتخاب", time: "۲۱:۴۶", url: "https://www.entekhab.ir/fa/news/952581/استاندار-تهران-مدارس-در-دوره-غیرحضوری-باید-تعطیل-باشند-موتورخانه-ها-و-تجهیزات-گرمایشی-و-روشنایی-آن-ها-نیز-خاموش-شوند"},
+        {name: "تابناک", time: "۲۳:۱۲", url: "https://tabnak.ir/fa/news/4208354/%D8%A7%D8%B3%D8%AA%D8%A7%D9%86%D8%AF%D8%A7%D8%B1-%D8%AA%D9%87%D8%B1%D8%A7%D9%86-%D9%85%D8%AF%D8%A7%D8%B1%D8%B3-%D8%AF%D8%B1-%D8%AF%D9%88%D8%B1%D9%87-%D8%BA%DB%8C%D8%B1%D8%AD%D8%B6%D9%88%D8%B1%DB%8C-%D8%A8%D8%A7%DB%8C%D8%AF-%D8%AA%D8%B9%D8%B7%DB%8C%D9%84-%D8%A8%D8%A7%D8%B4%D9%86%D8%AF"}
+      ]
+    },
+    {
+      cat: "منطقه", status: "diff", statusFa: "روایت‌ها متفاوت است",
+      headline: "هشدار انصارالله درباره بندر جده و گزارش حمله‌های ائتلاف در تعز یمن",
+      summary: "سخنگوی نیروهای مسلح یمن (انصارالله) از کارکنان و افراد حاضر در بندر جده عربستان خواست فوراً این بندر را تخلیه کنند و از حمله‌ای قریب‌الوقوع خبر داد. هم‌زمان الجزیره گزارش داد ائتلاف به رهبری عربستان ده‌ها حمله به مواضع حوثی‌ها در جبهه تعز انجام داده و درگیری‌ها پیرامون این شهر محاصره‌شده شدید است.",
+      accounts: [
+        {who: "انصارالله (به گزارش انتخاب):", text: "حمله به بندر جده قریب‌الوقوع است و باید تخلیه شود."},
+        {who: "الجزیره:", text: "ائتلاف ده‌ها حمله در جبهه تعز انجام داده است؛ درباره بندر جده گزارشی در این خبر نیست."}
+      ],
+      sources: [
+        {name: "انتخاب", time: "۲۲:۰۶", url: "https://www.entekhab.ir/fa/news/952583/انصارالله-از-بندر-جده-دور-شوید-حمله-قریب-الوقوع-در-راه-است"},
+        {name: "الجزیره", time: "۲۳:۴۷", url: "https://www.aljazeera.com/news/2026/12/14/yemen-coalition-launches-dozens-of-attacks-on-houthis-along-taiz-front?traffic_source=rss"}
+      ]
+    },
+    {
+      cat: "جهان", status: "ok", statusFa: "تأییدشده با چند منبع",
+      headline: "روسیه سه آتش‌بس تعطیلات کریسمس و سال نو در اوکراین را تأیید کرد",
+      summary: "ارتش روسیه اعلام کرد در تعطیلات کریسمس و سال نو، حمله به اوکراین را متوقف می‌کند و سومین وقفه تعطیلاتی به وقفه‌های قبلی اضافه شد. به گزارش BBC، اگر این آتش‌بس‌ها رعایت شود، اوکراین در مجموع شش روز آرامش خواهد داشت؛ الجزیره نوشت تلاش‌های صلح همچنان متوقف مانده است.",
+      sources: [
+        {name: "BBC", time: "۱۹:۵۳", url: "https://www.bbc.co.uk/news/articles/ckq6e3jy6gv5o?at_medium=RSS&at_campaign=rss"},
+        {name: "دویچه‌وله", time: "۱۹:۵۶", url: "https://www.dw.com/en/russia-confirms-three-christmas-and-new-year-ceasefires-in-ukraine/a-80222328?maca=en-rss-en-all-1573-rdf"},
+        {name: "الجزیره", time: "۱۹:۰۱", url: "https://www.aljazeera.com/news/2026/12/14/russia-agrees-additional-holiday-pause-in-hostilities-against-ukraine?traffic_source=rss"}
+      ]
+    },
+    {
+      cat: "جهان", status: "diff", statusFa: "روایت‌ها متفاوت است",
+      headline: "زلزله در گانسوی چین؛ دست‌کم ۶۱ کشته و ده‌ها نفر زیر آوار",
+      summary: "زلزله‌ای به بزرگی ۵٫۴ بامداد دوشنبه منطقه‌ای روستایی در استان گانسو در شمال‌غرب چین را لرزاند و خانه‌ها را فرو ریخت. امدادگران در هوای زیر صفر و برفی دنبال بازماندگان می‌گردند و ده‌ها نفر زیر آوار گرفتار گزارش شده‌اند.",
+      accounts: [
+        {who: "BBC و فاکس‌نیوز:", text: "۶۱ کشته؛ فاکس‌نیوز از گرفتار بودن ۴۱ نفر زیر ساختمان‌های فروریخته خبر داد."},
+        {who: "گاردین:", text: "دست‌کم ۶۲ کشته و ده‌ها نفر گرفتار زیر آوار."}
+      ],
+      sources: [
+        {name: "BBC", time: "۱۸:۳۳", url: "https://www.bbc.co.uk/news/articles/c6p9d30727jro?at_medium=RSS&at_campaign=rss"},
+        {name: "گاردین", time: "۱۵:۳۹", url: "https://www.theguardian.com/world/2026/dec/14/china-earthquake-kills-gansu-rescuers-race-to-find-survivors-in-sub-zero-temperatures"},
+        {name: "فاکس‌نیوز", time: "۱۳:۴۵", url: "https://www.foxnews.com/world/china-earthquake-kills-dozens-gansu-province-rescue-efforts"}
+      ]
+    },
+    {
+      cat: "منطقه", status: "ok", statusFa: "تأییدشده با چند منبع",
+      headline: "کابینه جدید اسرائیل کمیسیون تحقیق درباره حمله ۷ اکتبر را تصویب کرد",
+      summary: "کابینه گادی آیزنکوت، نخست‌وزیر جدید اسرائیل، تشکیل کمیسیون رسمی تحقیق درباره حمله ۷ اکتبر ۲۰۲۳ را تصویب کرد؛ فاکس‌نیوز نوشت این تصویب با اتفاق آرا بوده و شکست‌های اطلاعاتی و کمک‌های مالی قطر به حماس را بررسی می‌کند. BBC نوشت این نخستین بار است که اسرائیل ناکامی مقام‌هایش در جلوگیری از آن حمله را بررسی می‌کند.",
+      sources: [
+        {name: "BBC", time: "۱۹:۳۳", url: "https://www.bbc.co.uk/news/articles/cm930evq1nv1o?at_medium=RSS&at_campaign=rss"},
+        {name: "فاکس‌نیوز", time: "۱۷:۳۴", url: "https://www.foxnews.com/world/eisenkots-cabinet-approves-oct-7-investigation-3-years-after-terrorist-attack"},
+        {name: "وال‌استریت ژورنال", time: "۲۰:۱۶", url: "https://www.wsj.com/world/middle-east/israels-new-government-moves-quickly-to-break-with-netanyahu-9b05576c?mod=rss_worldnews"}
+      ]
+    },
+    {
+      cat: "جهان", status: "diff", statusFa: "روایت‌ها متفاوت است",
+      headline: "حمله مسلحانه در کلمبیا دست‌کم ۱۳ کشته بر جا گذاشت",
+      summary: "در حمله‌ای مسلحانه در منطقه پادیا در کلمبیا دست‌کم ۱۳ نفر کشته شدند و تا زمان انتشار، هیچ گروهی مسئولیت آن را بر عهده نگرفته است. این حمله تازه‌ترین مورد از موج حمله‌های جداگانه در سراسر کشور گزارش شده است.",
+      accounts: [
+        {who: "BBC و الجزیره:", text: "دست‌کم ۱۳ کشته در این حمله؛ رئیس‌جمهور کلمبیا دو کامیون افراد مسلح را عامل تیراندازی بامدادی دانست."},
+        {who: "گاردین:", text: "در موج کلی خشونت دست‌کم ۱۹ نفر کشته شده‌اند و گروه‌های چریکی در واکنش به سرکوب دولت دست به حمله زده‌اند."}
+      ],
+      sources: [
+        {name: "BBC", time: "۲۱:۴۶", url: "https://www.bbc.co.uk/news/articles/cjy5xz7y7y0do?at_medium=RSS&at_campaign=rss"},
+        {name: "گاردین", time: "۱۸:۰۴", url: "https://www.theguardian.com/world/2026/dec/14/colombia-gunmen-attack-padilla"},
+        {name: "الجزیره", time: "۲۲:۲۱", url: "https://www.aljazeera.com/news/2026/12/14/thirteen-killed-in-colombias-cauca-region-amid-wave-of-attacks?traffic_source=rss"}
+      ]
+    },
+    {
+      cat: "اقتصاد", status: "official", statusFa: "گزارش رسمی",
+      headline: "دبیرکل اوپک: سازمان از پس بی‌ثباتی ناشی از درگیری ایران و یمن برمی‌آید",
+      summary: "هیثم الغیص، دبیرکل اوپک، به الجزیره گفت این سازمان می‌تواند بی‌ثباتی ناشی از درگیری در ایران و یمن را مدیریت کند. او همچنین پیش‌بینی کاهش تقاضای نفت در سال ۲۰۲۷ را رد کرد.",
+      sources: [
+        {name: "الجزیره", time: "۲۲:۲۱", url: "https://www.aljazeera.com/news/2026/12/14/opec-can-deal-with-instability-from-conflict-in-iran-and-yemen-al-ghais?traffic_source=rss"}
+      ]
+    },
+    {
+      cat: "اقتصاد", status: "official", statusFa: "گزارش رسمی",
+      headline: "رویترز: ترامپ گفت آمریکا روی توافقی برای ارسال نفت به چین کار می‌کند",
+      summary: "دونالد ترامپ گفت ایالات متحده روی توافقی برای ارسال نفت به چین کار می‌کند. رویترز در خبر منتشرشده جزئیات این توافق را مشخص نکرده است.",
+      sources: [
+        {name: "رویترز", time: "۲۳:۰۳", url: "https://news.google.com/rss/articles/CBMinAFBVV95cUxQYURFLVRwTDdXdWExeWM4MVYyY3hlTkxfTTdNZ2pib01Eb2s5ajBrLXRWdmVyWHJqTXVNM1NKdlg1V0N4akFSZ292OEFsT2N5Tk50Um1xNWZITUZuSWRhc1JHeVlZYkpleWoxcXpLN0lGUUdqTDJQN3lRTldjUlNDRWNyckktWFRaZjRzeHhySFJxWC1HekxVQ2ZZTE8?oc=5"}
+      ]
+    },
+    {
+      cat: "جهان", status: "ok", statusFa: "تأییدشده با چند منبع",
+      headline: "نخست‌وزیر فرانسه از دو رأی عدم اعتماد بر سر بودجه عبور کرد",
+      summary: "نخست‌وزیر فرانسه روز دوشنبه از دو رأی عدم اعتماد در مجلس بر سر طرح بودجه پیشنهادی دولت عبور کرد. فرانس۲۴ این رأی‌گیری‌ها را بخشی از تلاش دولت برای تصویب بودجه گزارش کرده است.",
+      sources: [
+        {name: "فرانس۲۴", time: "۱۷:۳۳", url: "https://news.google.com/rss/articles/CBMiswFBVV95cUxOaE12Mkt0czdQVHNKTGtreFJsa2ZYUUVuZHlSX3Z6d3FXTEFlRlp5RGt3Y3VMQkthZUNkY3lDUGR3bWI4eVBURjFvbWtKMTBnQW9NeUw5bnhxa3VvNmQ2Vzg4U0M2cmlYbzg2U2xCOEdFRUliV0Q0YkFENk9OTEY2MVhubU9mTVZlbVZoTHU5YzRaMS1vaXM5NUxLLTM1UTUyRHhLS2pFWm1DaEoxQ0tLRnF1dw?oc=5"}
+      ]
+    },
+    {
+      cat: "آب‌وهوا", status: "forecast", statusFa: "پیش‌بینی",
+      headline: "موج بارشی پنجشنبه به تهران و البرز می‌رسد؛ شمال تهران برفی می‌شود",
+      summary: "کانال هواشناسی تهران و البرز پیش‌بینی کرد موج بارشی از پنجشنبه وارد کشور می‌شود و فعالیت اصلی آن در دامنه‌های جنوبی البرز خواهد بود؛ میانگین بارش منطقه ۵ تا ۲۰ میلی‌متر برآورد شده است. بارش در نیمه شمالی تهران و البرز به شکل برف و در بخش‌های پایین‌دست، از جمله کرج و شمال تهران، در بخشی از فعالیت موج به شکل برف پیش‌بینی شده است.",
+      sources: [
+        {name: "هواشناسی تهران و البرز (تلگرام)", time: "۱۷:۰۳", url: "https://t.me/TehranWeather"}
+      ]
+    }
+  ]
+};
+
+/* ---------- رندر ---------- */
+var CATS = ["همه", "ایران", "منطقه", "جهان", "اقتصاد", "آب‌وهوا"];
+var state = { cat: "همه", q: "" };
+var faNum = function (n) { return String(n).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }); };
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+function cardHtml(item) {
+  var accounts = "";
+  if (item.accounts && item.accounts.length) {
+    accounts = '<div class="accounts">' + item.accounts.map(function (a) {
+      return "<p><b>" + esc(a.who) + "</b> " + esc(a.text) + "</p>";
+    }).join("") + "</div>";
+  }
+  var sources = item.sources.map(function (s) {
+    return '<span><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.name) +
+      '</a> · ساعت ' + esc(s.time) + ' تهران</span>';
+  }).join("");
+  return '<article class="card' + (item.lead ? " lead-story" : "") + '">' +
+    '<div class="card-top"><span class="cat">' + esc(item.cat) + '</span>' +
+    '<span class="status ' + esc(item.status) + '">' + esc(item.statusFa) + "</span></div>" +
+    "<h2>" + esc(item.headline) + "</h2>" +
+    '<p class="summary">' + esc(item.summary) + "</p>" + accounts +
+    '<div class="sources"><span>منبع:</span>' + sources + "</div></article>";
+}
+
+function render() {
+  var q = state.q.trim();
+  var items = EDITION.items.filter(function (item) {
+    if (state.cat !== "همه" && item.cat !== state.cat) return false;
+    if (!q) return true;
+    var hay = item.headline + " " + item.summary + " " + item.cat + " " +
+      item.sources.map(function (s) { return s.name; }).join(" ");
+    return hay.indexOf(q) !== -1;
+  });
+  document.getElementById("grid").innerHTML = items.map(cardHtml).join("");
+  document.getElementById("empty").hidden = items.length > 0;
+  document.getElementById("count").textContent =
+    faNum(items.length) + " خبر از " + faNum(EDITION.items.length) + " خبر نسخه " + EDITION.dateFa;
+}
+
+var catsEl = document.getElementById("cats");
+catsEl.innerHTML = CATS.map(function (c) {
+  return '<button type="button" data-cat="' + c + '" aria-pressed="' + (c === state.cat) + '">' + c + "</button>";
+}).join("");
+catsEl.addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-cat]");
+  if (!btn) return;
+  state.cat = btn.getAttribute("data-cat");
+  catsEl.querySelectorAll("button").forEach(function (b) {
+    b.setAttribute("aria-pressed", String(b.getAttribute("data-cat") === state.cat));
+  });
+  render();
+});
+document.getElementById("q").addEventListener("input", function (e) {
+  state.q = e.target.value;
+  render();
+});
+document.getElementById("item-count").textContent = faNum(EDITION.items.length);
+render();
+
+/* ---------- تب‌ها ---------- */
+function showPage(name) {
+  document.querySelectorAll("nav.tabs button").forEach(function (b) {
+    b.setAttribute("aria-selected", String(b.getAttribute("data-page") === name));
+  });
+  document.querySelectorAll("section.page").forEach(function (s) {
+    s.classList.toggle("active", s.id === "page-" + name);
+  });
+  window.scrollTo({ top: 0 });
+}
+document.querySelector("nav.tabs").addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-page]");
+  if (btn) showPage(btn.getAttribute("data-page"));
+});
+document.querySelectorAll("[data-goto]").forEach(function (btn) {
+  btn.addEventListener("click", function () { showPage(btn.getAttribute("data-goto")); });
+});
+</script>
+</body>
+</html>
